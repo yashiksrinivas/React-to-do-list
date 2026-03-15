@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Todo List</title>
+  <style>
+    body {
+      background-color: #c8f7c5;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .app {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 400px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .todo-input {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .todo-input input {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #f7d774;
+      border-radius: 20px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .todo-input button {
+      background-color: #f7d774;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 20px;
+      margin-left: 10px;
+      cursor: pointer;
+    }
+
+    .todo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .todo-item {
+      background-color: #f7d774;
+      padding: 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .todo-item input[type="checkbox"] {
+      margin-right: 10px;
+      transform: scale(1.2);
+    }
+
+    .todo-item span {
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .todo-item.completed span {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+
+    .todo-item .icons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .icon {
+      cursor: pointer;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- React + ReactDOM via CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- React Code -->
+  <script type="text/babel">
+    const { useState } = React;
+
+    function TodoInput({ addTodo }) {
+      const [input, setInput] = useState('');
+
+      const handleAdd = () => {
+        if (input.trim()) {
+          addTodo(input);
+          setInput('');
+        }
+      };
+
+      return (
+        <div className="todo-input">
+          <input
+            type="text"
+            placeholder="Add todo here"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+          />
+          <button onClick={handleAdd}>+</button>
+        </div>
+      );
+    }
+
+    function TodoItem({ todo, removeTodo, toggleComplete }) {
+      return (
+        <div className={`todo-item ${todo.completed ? 'completed' : ''}`}>
+          <input
+            type="checkbox"
+            checked={todo.completed}
+            onChange={() => toggleComplete(todo.id)}
+          />
+          <span onClick={() => toggleComplete(todo.id)}>{todo.text}</span>
+          <div className="icons">
+            <span className="icon">★</span>
+            <span className="icon" onClick={() => removeTodo(todo.id)}>🗑️</span>
+            <span className="icon">✏️</span>
+          </div>
+        </div>
+      );
+    }
+
+    function TodoList({ todos, removeTodo, toggleComplete }) {
+      return (
+        <div className="todo-list">
+          {todos.map(todo => (
+            <TodoItem
+              key={todo.id}
+              todo={todo}
+              removeTodo={removeTodo}
+              toggleComplete={toggleComplete}
+            />
+          ))}
+        </div>
+      );
+    }
+
+    function App() {
+      const [todos, setTodos] = useState([]);
+
+      const addTodo = (text) => {
+        const newTodo = { id: Date.now(), text, completed: false };
+        setTodos([...todos, newTodo]);
+      };
+
+      const removeTodo = (id) => {
+        setTodos(todos.filter(todo => todo.id !== id));
+      };
+
+      const toggleComplete = (id) => {
+        setTodos(todos.map(todo =>
+          todo.id === id ? { ...todo, completed: !todo.completed } : todo
+        ));
+      };
+
+      return (
+        <div className="app">
+          <h1>Todo List</h1>
+          <TodoInput addTodo={addTodo} />
+          <TodoList todos={todos} removeTodo={removeTodo} toggleComplete={toggleComplete} />
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
